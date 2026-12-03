@@ -1,5 +1,6 @@
 ﻿<Activity mc:Ignorable="sap sap2010 sads" x:Class="Orckestra.Overture.Services.Web.Host.OrderPostProcessingWorkflow2"
  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+ xmlns:cba="clr-namespace:CommerceModel.BetterRetail.Activities;assembly=CommerceModel.BetterRetail.Activities"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:mca="clr-namespace:Microsoft.CSharp.Activities;assembly=System.Activities"
  xmlns:ooopwa="clr-namespace:Orckestra.Overture.Orders.Processing.Workflows.Activities;assembly=Orckestra.Overture.Orders.Processing.Workflows.Activities"
@@ -58,7 +59,6 @@
       <AssemblyReference>Microsoft.Practices.EnterpriseLibrary.TransientFaultHandling.ServiceBus</AssemblyReference>
       <AssemblyReference>Microsoft.Practices.EnterpriseLibrary.TransientFaultHandling.WindowsAzure.Storage</AssemblyReference>
       <AssemblyReference>Newtonsoft.Json</AssemblyReference>
-      <AssemblyReference>OrckestraCommerce.CommerceModelUtilities</AssemblyReference>
       <AssemblyReference>Polly</AssemblyReference>
       <AssemblyReference>Polly.Core</AssemblyReference>
       <AssemblyReference>Quartz</AssemblyReference>
@@ -127,12 +127,28 @@
       <AssemblyReference>Orckestra.Overture.SolrIndexing</AssemblyReference>
       <AssemblyReference>Orckestra.SolrLib</AssemblyReference>
       <AssemblyReference>OrckestraCommerce.DataExchange</AssemblyReference>
+      <AssemblyReference>OrckestraCommerce.CommerceModelUtilities</AssemblyReference>
       <AssemblyReference>mscorlib</AssemblyReference>
       <AssemblyReference>System.Core</AssemblyReference>
       <AssemblyReference>CommerceModel.BetterRetail</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:Boolean" Default="False" Name="ShipmentsHasBeenModified" />
+    </Sequence.Variables>
+    <cba:SetMobileStoreFulfillmentAttributesActivity sap2010:WorkflowViewState.IdRef="SetMobileStoreFulfillmentAttributesActivity_1">
+      <cba:SetMobileStoreFulfillmentAttributesActivity.OrderProcessingContextArgument>
+        <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+          <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+        </InArgument>
+      </cba:SetMobileStoreFulfillmentAttributesActivity.OrderProcessingContextArgument>
+      <cba:SetMobileStoreFulfillmentAttributesActivity.OrderProcessingResultArgument>
+        <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+          <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+        </InOutArgument>
+      </cba:SetMobileStoreFulfillmentAttributesActivity.OrderProcessingResultArgument>
+    </cba:SetMobileStoreFulfillmentAttributesActivity>
     <If sap2010:WorkflowViewState.IdRef="If_1">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">
@@ -175,36 +191,83 @@
           <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
         </InOutArgument>
       </ooopwap:RouteFulfillmentsActivity.OrderProcessingResultArgument>
+      <ooopwap:RouteFulfillmentsActivity.ShipmentsHasBeenModified>
+        <OutArgument x:TypeArguments="x:Boolean">
+          <mca:CSharpReference x:TypeArguments="x:Boolean">ShipmentsHasBeenModified</mca:CSharpReference>
+        </OutArgument>
+      </ooopwap:RouteFulfillmentsActivity.ShipmentsHasBeenModified>
     </ooopwap:RouteFulfillmentsActivity>
-    <ooopwap:UpdateReservationAndSplitShipmentActivity sap2010:Annotation.AnnotationText="This activity will update reservations and if necessary and allowed split the shipments of an order to fulfill future reservations." DisplayName="UpdateReservationAndSplitShipmentActivity" sap2010:WorkflowViewState.IdRef="UpdateReservationAndSplitShipmentActivity_1">
-      <ooopwap:UpdateReservationAndSplitShipmentActivity.OrderFulfillmentStateArgument>
-        <InArgument x:TypeArguments="oosof:OrderFulfillmentState">
-          <mca:CSharpValue x:TypeArguments="oosof:OrderFulfillmentState">OrderFulfillmentStateArgument</mca:CSharpValue>
+    <If DisplayName="If shipments modified" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">
+          <mca:CSharpValue x:TypeArguments="x:Boolean">ShipmentsHasBeenModified</mca:CSharpValue>
         </InArgument>
-      </ooopwap:UpdateReservationAndSplitShipmentActivity.OrderFulfillmentStateArgument>
-      <ooopwap:UpdateReservationAndSplitShipmentActivity.OrderProcessingContextArgument>
-        <InArgument x:TypeArguments="oosop:OrderProcessingContext">
-          <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
-        </InArgument>
-      </ooopwap:UpdateReservationAndSplitShipmentActivity.OrderProcessingContextArgument>
-      <ooopwap:UpdateReservationAndSplitShipmentActivity.OrderProcessingResultArgument>
-        <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
-          <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
-        </InOutArgument>
-      </ooopwap:UpdateReservationAndSplitShipmentActivity.OrderProcessingResultArgument>
-    </ooopwap:UpdateReservationAndSplitShipmentActivity>
-    <ooopwa:RetrieveFulfillmentMethodsActivity sap2010:WorkflowViewState.IdRef="RetrieveFulfillmentMethodsActivity_1">
-      <ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingContextArgument>
-        <InArgument x:TypeArguments="oosop:OrderProcessingContext">
-          <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
-        </InArgument>
-      </ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingContextArgument>
-      <ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingResultArgument>
-        <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
-          <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
-        </InOutArgument>
-      </ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingResultArgument>
-    </ooopwa:RetrieveFulfillmentMethodsActivity>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Calculation" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ooopwa:AssignCartLineItemPricesActivity sap2010:WorkflowViewState.IdRef="AssignCartLineItemPricesActivity_1">
+            <ooopwa:AssignCartLineItemPricesActivity.OrderProcessingContextArgument>
+              <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+                <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+              </InArgument>
+            </ooopwa:AssignCartLineItemPricesActivity.OrderProcessingContextArgument>
+            <ooopwa:AssignCartLineItemPricesActivity.OrderProcessingResultArgument>
+              <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+                <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+              </InOutArgument>
+            </ooopwa:AssignCartLineItemPricesActivity.OrderProcessingResultArgument>
+          </ooopwa:AssignCartLineItemPricesActivity>
+          <ooopwa:RetrieveFulfillmentMethodsActivity sap2010:WorkflowViewState.IdRef="RetrieveFulfillmentMethodsActivity_1">
+            <ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingContextArgument>
+              <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+                <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+              </InArgument>
+            </ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingContextArgument>
+            <ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingResultArgument>
+              <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+                <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+              </InOutArgument>
+            </ooopwa:RetrieveFulfillmentMethodsActivity.OrderProcessingResultArgument>
+          </ooopwa:RetrieveFulfillmentMethodsActivity>
+          <ooopwa:RetrieveDiscountsActivity sap2010:WorkflowViewState.IdRef="RetrieveDiscountsActivity_1">
+            <ooopwa:RetrieveDiscountsActivity.OrderProcessingContextArgument>
+              <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+                <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+              </InArgument>
+            </ooopwa:RetrieveDiscountsActivity.OrderProcessingContextArgument>
+            <ooopwa:RetrieveDiscountsActivity.OrderProcessingResultArgument>
+              <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+                <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+              </InOutArgument>
+            </ooopwa:RetrieveDiscountsActivity.OrderProcessingResultArgument>
+          </ooopwa:RetrieveDiscountsActivity>
+          <ooopwa:AddGiftsToCartActivity CustomPropertiesToReturn="{x:Null}" CustomVariantPropertiesToReturn="{x:Null}" sap2010:WorkflowViewState.IdRef="AddGiftsToCartActivity_1" RefreshInformationInterval="900">
+            <ooopwa:AddGiftsToCartActivity.OrderProcessingContextArgument>
+              <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+                <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+              </InArgument>
+            </ooopwa:AddGiftsToCartActivity.OrderProcessingContextArgument>
+            <ooopwa:AddGiftsToCartActivity.OrderProcessingResultArgument>
+              <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+                <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+              </InOutArgument>
+            </ooopwa:AddGiftsToCartActivity.OrderProcessingResultArgument>
+          </ooopwa:AddGiftsToCartActivity>
+          <ooopwa:CalculateCartTaxesActivity sap2010:WorkflowViewState.IdRef="CalculateCartTaxesActivity_1">
+            <ooopwa:CalculateCartTaxesActivity.OrderProcessingContextArgument>
+              <InArgument x:TypeArguments="oosop:OrderProcessingContext">
+                <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
+              </InArgument>
+            </ooopwa:CalculateCartTaxesActivity.OrderProcessingContextArgument>
+            <ooopwa:CalculateCartTaxesActivity.OrderProcessingResultArgument>
+              <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
+                <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
+              </InOutArgument>
+            </ooopwa:CalculateCartTaxesActivity.OrderProcessingResultArgument>
+          </ooopwa:CalculateCartTaxesActivity>
+        </Sequence>
+      </If.Then>
+    </If>
     <ooopwa:SubmitOrderTaxesActivity sap2010:Annotation.AnnotationText="Send a SalesInvoice entry with the &quot;Uncommited&quot; status to Avalara. &#xA;&#xA;We may de-activate the previous CalculateCartTax Activity in the case we use only Avalara Tax Provider (to limit costs) since the SubmitOrderTaxes Activity uses almost the same GetTax call to Avalara service with only a few different parameters to save invoice details in Avalara system." sap2010:WorkflowViewState.IdRef="SubmitOrderTaxesActivity_1" OrderProcessingContextArgument="[OrderProcessingContextArgument]" OrderProcessingResultArgument="[OrderProcessingResultArgument]" />
     <ooopwa:AssignFulfillmentScheduleDateTimeActivity AvailableSlotsMaximumTimeSpan="182" sap2010:WorkflowViewState.IdRef="AssignFulfillmentScheduleDateTimeActivity_1" TimeOffsetWithoutSlots="20">
       <ooopwa:AssignFulfillmentScheduleDateTimeActivity.OrderProcessingContextArgument>
@@ -235,18 +298,6 @@
         </InOutArgument>
       </ooopwap:FulfillmentTransitionChangeStatusActivity.OrderProcessingResultArgument>
     </ooopwap:FulfillmentTransitionChangeStatusActivity>
-    <ooopwa:CalculateCartTaxesActivity sap2010:WorkflowViewState.IdRef="CalculateCartTaxesActivity_1">
-      <ooopwa:CalculateCartTaxesActivity.OrderProcessingContextArgument>
-        <InArgument x:TypeArguments="oosop:OrderProcessingContext">
-          <mca:CSharpValue x:TypeArguments="oosop:OrderProcessingContext">OrderProcessingContextArgument</mca:CSharpValue>
-        </InArgument>
-      </ooopwa:CalculateCartTaxesActivity.OrderProcessingContextArgument>
-      <ooopwa:CalculateCartTaxesActivity.OrderProcessingResultArgument>
-        <InOutArgument x:TypeArguments="oosop:OrderProcessingResult">
-          <mca:CSharpReference x:TypeArguments="oosop:OrderProcessingResult">OrderProcessingResultArgument</mca:CSharpReference>
-        </InOutArgument>
-      </ooopwa:CalculateCartTaxesActivity.OrderProcessingResultArgument>
-    </ooopwa:CalculateCartTaxesActivity>
     <ooopwa:ManageUpcomingPaymentsActivity sap2010:WorkflowViewState.IdRef="ManageUpcomingPaymentsActivity_1">
       <ooopwa:ManageUpcomingPaymentsActivity.OrderProcessingContextArgument>
         <InArgument x:TypeArguments="oosop:OrderProcessingContext">
@@ -276,10 +327,11 @@
         </InOutArgument>
       </ooopwap:EvaluateShipmentsFulfillmentReadinessActivity.OrderProcessingResultArgument>
     </ooopwap:EvaluateShipmentsFulfillmentReadinessActivity>
-    <sads:DebugSymbol.Symbol>d5sBQzpcd29cQ29tbWVyY2VNb2RlbC5CZXR0ZXJSZXRhaWxcc3JjXENvbW1lcmNlTW9kZWwuQmV0dGVyUmV0YWlsXGFydGlmYWN0c1xPT0VcQXBwX0RhdGFcV29ya2Zsb3dzXE9yZGVyc1xCZXR0ZXJSZXRhaWxDYW5hZGFcT3JkZXJQb3N0UHJvY2Vzc2luZ1dvcmtmbG93LnhhbWwmhwEDmAIOAgEBiAEFoQEKAgFfogEFsgEpAgFSswEFwwE5AgFFxAEFzwExAgE80AEF0AGCBQIBN9EBBdwBOAIBLt0BBe0BOQIBIe4BBfkBKQIBGPoBBYUCLQIBD4YCBZYCPQIBAosBC4sBtAECAWCPAQmfATACAWSlAQulAXkCAVuvAQuvAYEBAgFXqgELqgF7AgFTtgELtgF5AgFOwAELwAGBAQIBSrsBC7sBewIBRswBC8wBgQECAUHHAQvHAXsCAT3QAd4E0AH/BAIBOtABnQTQAb8EAgE42QEL2QGBAQIBM9QBC9QBewIBL+ABC+ABeQIBKuoBC+oBgQECASblAQvlAXsCASL2AQv2AYEBAgEd8QEL8QF7AgEZggILggKBAQIBFP0BC/0BewIBEIkCC4kCeQIBC5MCC5MCgQECAQeOAguOAnsCAQOSAQ+SAX0CAW2cAQ+cAYUBAgFplwEPlwF/AgFl</sads:DebugSymbol.Symbol>
+    <sads:DebugSymbol.Symbol>d5wBQzpcZ2l0XENvbW1lcmNlTW9kZWwuQmV0dGVyUmV0YWlsXHNyY1xDb21tZXJjZU1vZGVsLkJldHRlclJldGFpbFxhcnRpZmFjdHNcT09FXEFwcF9EYXRhXFdvcmtmbG93c1xPcmRlcnNcQmV0dGVyUmV0YWlsQ2FuYWRhXE9yZGVyUG9zdFByb2Nlc3NpbmdXb3JrZmxvdy54YW1sM4gBA8sCDgIBAYoBNYoBPAIBAowBBZcBNwMBpwGYAQWxAQoDAZEBsgEFxwEpAgF8yAEFjgIKAgE+jwIFjwKCBQIBOZACBZsCOAIBLpwCBawCOQIBHq0CBbgCLQIBE7kCBckCPQIBA5QBC5QBgQEDAa0BjwELjwF7AwGoAZsBC5sBtAEDAZIBnwEJrwEwAwGXAbUBC7UBeQMBjAHEAQvEAWoDAYcBvwELvwGBAQMBggG6AQu6AXsCAX3LAQvLAWICAT/PAQmMAhQCAUSPAt4EjwL/BAIBPI8CnQSPAr8EAgE6mAILmAKBAQIBNJMCC5MCewIBL58CC58CeQIBKakCC6kCgQECASSkAgukAnsCAR+1Agu1AoEBAgEZsAILsAJ7AgEUvAILvAJ5AgEOxgILxgKBAQIBCcECC8ECewIBBKIBD6IBfQMBogGsAQ+sAYUBAwGdAacBD6cBfwMBmAHQAQvbATUCAXHcAQvnATcCAWboAQvzAS4CAVv0AQv/ASsCAVCAAguLAi8CAUXYARHYAYcBAgF30wER0wGBAQIBcuQBEeQBhwECAWzfARHfAYEBAgFn8AER8AGHAQIBYesBEesBgQECAVz8ARH8AYcBAgFW9wER9wGBAQIBUYgCEYgChwECAUuDAhGDAoEBAgFG</sads:DebugSymbol.Symbol>
   </Sequence>
   <sap2010:WorkflowViewState.ViewStateManager>
     <sap2010:ViewStateManager>
+      <sap2010:ViewStateData Id="SetMobileStoreFulfillmentAttributesActivity_1" sap:VirtualizedContainerService.HintSize="568,22" />
       <sap2010:ViewStateData Id="ReserveInventoryItemActivity_1" sap:VirtualizedContainerService.HintSize="200,75">
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -287,49 +339,53 @@
           </scg:Dictionary>
         </sap:WorkflowViewStateService.ViewState>
       </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="If_1" sap:VirtualizedContainerService.HintSize="425,51">
+      <sap2010:ViewStateData Id="If_1" sap:VirtualizedContainerService.HintSize="568,225">
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-            <x:Boolean x:Key="IsPinned">True</x:Boolean>
+            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            <x:Boolean x:Key="IsPinned">False</x:Boolean>
           </scg:Dictionary>
         </sap:WorkflowViewStateService.ViewState>
       </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="RouteFulfillmentsActivity_1" sap:VirtualizedContainerService.HintSize="425,120">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-      </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="UpdateReservationAndSplitShipmentActivity_1" sap:VirtualizedContainerService.HintSize="425,105">
+      <sap2010:ViewStateData Id="RouteFulfillmentsActivity_1" sap:VirtualizedContainerService.HintSize="568,120">
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
             <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
           </scg:Dictionary>
         </sap:WorkflowViewStateService.ViewState>
       </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="RetrieveFulfillmentMethodsActivity_1" sap:VirtualizedContainerService.HintSize="425,22" />
-      <sap2010:ViewStateData Id="SubmitOrderTaxesActivity_1" sap:VirtualizedContainerService.HintSize="425,255">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-      </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="AssignFulfillmentScheduleDateTimeActivity_1" sap:VirtualizedContainerService.HintSize="425,100" />
-      <sap2010:ViewStateData Id="FulfillmentTransitionChangeStatusActivity_1" sap:VirtualizedContainerService.HintSize="425,68" />
-      <sap2010:ViewStateData Id="CalculateCartTaxesActivity_1" sap:VirtualizedContainerService.HintSize="425,22" />
-      <sap2010:ViewStateData Id="ManageUpcomingPaymentsActivity_1" sap:VirtualizedContainerService.HintSize="425,22" />
-      <sap2010:ViewStateData Id="EvaluateShipmentsFulfillmentReadinessActivity_1" sap:VirtualizedContainerService.HintSize="425,22" />
-      <sap2010:ViewStateData Id="Sequence_1" sap:VirtualizedContainerService.HintSize="447,1271">
+      <sap2010:ViewStateData Id="AssignCartLineItemPricesActivity_1" sap:VirtualizedContainerService.HintSize="421,22" />
+      <sap2010:ViewStateData Id="RetrieveFulfillmentMethodsActivity_1" sap:VirtualizedContainerService.HintSize="421,22" />
+      <sap2010:ViewStateData Id="RetrieveDiscountsActivity_1" sap:VirtualizedContainerService.HintSize="421,22" />
+      <sap2010:ViewStateData Id="AddGiftsToCartActivity_1" sap:VirtualizedContainerService.HintSize="421,190" />
+      <sap2010:ViewStateData Id="CalculateCartTaxesActivity_1" sap:VirtualizedContainerService.HintSize="421,22" />
+      <sap2010:ViewStateData Id="Sequence_2" sap:VirtualizedContainerService.HintSize="443,562">
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
             <x:Boolean x:Key="IsExpanded">True</x:Boolean>
           </scg:Dictionary>
         </sap:WorkflowViewStateService.ViewState>
       </sap2010:ViewStateData>
-      <sap2010:ViewStateData Id="Orckestra.Overture.Services.Web.Host.OrderPostProcessingWorkflow2_1" sap:VirtualizedContainerService.HintSize="487,1351">
+      <sap2010:ViewStateData Id="If_2" sap:VirtualizedContainerService.HintSize="568,712" />
+      <sap2010:ViewStateData Id="SubmitOrderTaxesActivity_1" sap:VirtualizedContainerService.HintSize="568,255">
+        <sap:WorkflowViewStateService.ViewState>
+          <scg:Dictionary x:TypeArguments="x:String, x:Object">
+            <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+          </scg:Dictionary>
+        </sap:WorkflowViewStateService.ViewState>
+      </sap2010:ViewStateData>
+      <sap2010:ViewStateData Id="AssignFulfillmentScheduleDateTimeActivity_1" sap:VirtualizedContainerService.HintSize="568,100" />
+      <sap2010:ViewStateData Id="FulfillmentTransitionChangeStatusActivity_1" sap:VirtualizedContainerService.HintSize="568,68" />
+      <sap2010:ViewStateData Id="ManageUpcomingPaymentsActivity_1" sap:VirtualizedContainerService.HintSize="568,22" />
+      <sap2010:ViewStateData Id="EvaluateShipmentsFulfillmentReadinessActivity_1" sap:VirtualizedContainerService.HintSize="568,22" />
+      <sap2010:ViewStateData Id="Sequence_1" sap:VirtualizedContainerService.HintSize="590,1990">
+        <sap:WorkflowViewStateService.ViewState>
+          <scg:Dictionary x:TypeArguments="x:String, x:Object">
+            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+          </scg:Dictionary>
+        </sap:WorkflowViewStateService.ViewState>
+      </sap2010:ViewStateData>
+      <sap2010:ViewStateData Id="Orckestra.Overture.Services.Web.Host.OrderPostProcessingWorkflow2_1" sap:VirtualizedContainerService.HintSize="630,2070">
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
             <x:Boolean x:Key="ShouldCollapseAll">False</x:Boolean>
